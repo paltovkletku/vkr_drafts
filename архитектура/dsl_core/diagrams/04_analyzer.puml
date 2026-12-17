@@ -1,0 +1,38 @@
+@startuml
+title Analyzer · вычислительный конвейер
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam ArrowColor #475569
+skinparam rectangleBorderColor #64748B
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+skinparam roundcorner 8
+package "analyzer · один запуск" as pkg0 {
+  rectangle "Построение CFG\nВершины, рёбра, исходные позиции" as cfg #E5EFF9
+  rectangle "Преобразования CFG → DAG\nВызовы, конечные повторы, сокращение *[]" as dag #E5EFF9
+  rectangle "SSA\nВерсии переменных и слияния" as ssa #E5EFF9
+  rectangle "Транслятор в SMT\nОбщая формула F + метаданные" as smt #E5EFF9
+  rectangle "Организация запросов\nF ∧ Q · группировка · статусы" as queries #E5EFF9
+  rectangle "Восстановление контрпримеров\nПуть, решения, состояние, контекст" as witness #E5EFF9
+  rectangle "Диагностика и итог\nТолько установленные свойства" as report #E7F3EB
+}
+rectangle "Формально корректное\nсемантическое AST диапазона" as program #E7F3EB
+rectangle "Параметры режима\nНачальное состояние и свойства" as settings #F1F2F5
+rectangle "Готовый SMT-решатель\nSAT / UNSAT / UNKNOWN" as solver #EDE7F8
+rectangle "verification / worker\nПрогресс, частичные результаты, отмена" as worker #F1F2F5
+program --> cfg
+cfg --> dag
+dag --> ssa
+ssa --> smt
+settings --> smt : Входные ограничения
+smt --> queries : F строится один раз
+settings --> queries : Состав проверок
+queries <--> solver : Запрос / ответ\n(модель при SAT)
+queries --> witness : Если нужен контрпример
+queries --> report : Установленные результаты
+witness --> report
+report --> worker : on_diagnostic / итог
+queries <--> worker : on_progress /\nshould_cancel
+@enduml

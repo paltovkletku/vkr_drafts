@@ -1,0 +1,80 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=22, labelloc=t, labeljust=l, pad=0.25, nodesep=0.35, ranksep=0.72, splines=polyline, newrank=true, compound=true, label=<<B>C4 · Уровень 3 — серверное приложение</B><BR ALIGN="LEFT"/><FONT COLOR="#52667D" POINT-SIZE="12">Модульный монолит · основные связи; полный граф межмодульных зависимостей — на схеме 04</FONT><BR ALIGN="LEFT"/>>];
+node [style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin="0.15,0.12", penwidth=1.0];
+edge [color="#52667D", fontcolor="#31465A", fontname="DejaVu Sans", fontsize=10, arrowsize=.7, penwidth=1.1];
+subgraph cluster_boundary {
+label="Серверное приложение · Python"; labelloc=b; labeljust=l; fontsize=15; fontcolor="#244B70"; color="#8CA9C2"; style="rounded,dashed"; penwidth=1.4; margin=20;
+ac [label=<<B>accounts</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Аккаунты, профили, права<BR/>и состояние блокировки</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+pr [label=<<B>projects</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Произведения, главы, исходники,<BR/>ресурсы, версии материалов</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+au [label=<<B>authoring</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Редакторские инструменты,<BR/>формы и сеансы предпросмотра</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+ve [label=<<B>verification</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Снимки, запуски, диагностика,<BR/>отмена и актуальность (pull)</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+pu [label=<<B>publication</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Публикация, снятие с публикации,<BR/>переход в статус «Завершено»</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+re [label=<<B>reading</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Прохождения, сохранения,<BR/>контрольные состояния, сеансы</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+co [label=<<B>community</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Отзывы, избранное,<BR/>внутренние уведомления</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+st [label=<<B>statistics</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Учёт фактов, агрегаты<BR/>и отчёты</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+mo [label=<<B>moderation</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Жалобы, блокировки,<BR/>административное скрытие</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+br [label=<<B>browsing</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Каталог, библиотека,<BR/>публичные представления</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+uc [label=<<B>Сквозные операции</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Удаление аккаунта<BR/>и произведения</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+ev [label=<<B>Диспетчер событий</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Синхронные события;<BR/>регистрация обработчиков при старте</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+dsl [label=<<B>Ядро DSL</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Общий frontend, runtime, tooling;<BR/>не зависит от платформы</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+http [label=<<B>Веб-слой</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">HTTP-обработчики, аутентификация,<BR/>передача контекста пользователя</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+orm [label=<<B>Доступ к данным</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">ORM и общие транзакции;<BR/>средства фреймворка</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+store [label=<<B>Интеграция с S3</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Операции с объектами;<BR/>подписанные URL</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+mail [label=<<B>Почтовая интеграция</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Служебные письма</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+jobs [label=<<B>Интеграция с очередью</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Постановка заданий по ID;<BR/>реализация не выбрана</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+}
+web [label=<<B>Браузерное приложение</B><BR/><FONT POINT-SIZE="9">[Контейнер]</FONT><BR/><BR/><FONT POINT-SIZE="11">Авторские и читательские интерфейсы</FONT>>, fillcolor="#1666A2", color="#1666A2", fontcolor="#FFFFFF", shape=box];
+worker [label=<<B>Исполнитель анализа</B><BR/><FONT POINT-SIZE="9">[Контейнер]</FONT><BR/><BR/><FONT POINT-SIZE="11">Фоновое выполнение и завершение<BR/>операции публикации</FONT>>, fillcolor="#1666A2", color="#1666A2", fontcolor="#FFFFFF", shape=box];
+db [label=<<B>Реляционная БД</B><BR/><FONT POINT-SIZE="9">[Контейнер · БД]</FONT><BR/><BR/><FONT POINT-SIZE="11">Постоянные и временные<BR/>данные платформы</FONT>>, fillcolor="#1666A2", color="#1666A2", fontcolor="#FFFFFF", shape=cylinder];
+s3 [label=<<B>Объектное хранилище</B><BR/><FONT POINT-SIZE="9">[Внешняя система]</FONT><BR/><BR/><FONT POINT-SIZE="11">S3-совместимое; закрытые объекты</FONT>>, fillcolor="#65748A", color="#65748A", fontcolor="#FFFFFF", shape=box];
+email [label=<<B>Почтовый сервис</B><BR/><FONT POINT-SIZE="9">[Внешняя система]</FONT><BR/><BR/><FONT POINT-SIZE="11">Доставка служебных писем</FONT>>, fillcolor="#65748A", color="#65748A", fontcolor="#FFFFFF", shape=box];
+{rank=same; au; ve; pu; re; mo; uc; br;}
+{rank=same; pr; ac; co; st;}
+{rank=same; orm; dsl; store; jobs; mail; ev;}
+web -> http [label="HTTPS через Nginx"];
+http -> au [label="Редактор"];
+http -> ve [label="Проверки"];
+http -> pu [label="Публикация"];
+http -> re [label="Чтение"];
+http -> mo [label="Администрирование"];
+http -> uc [label="Удаление"];
+http -> br [label="Просмотр"];
+http -> ac [label="Аккаунт", constraint=false];
+http -> co [label="Социальные функции", constraint=false];
+http -> st [label="Отчёты", constraint=false];
+http -> pr [label="Проект", constraint=false];
+au -> pr [label="Материалы"];
+ve -> pr [label="Снимки / версии"];
+pu -> ve [label="Анализ", constraint=false];
+pu -> re [label="Откат", constraint=false];
+re -> pr [label="Опубликованные материалы"];
+mo -> ac [label="Блокировка"];
+mo -> pr [label="Скрытие"];
+uc -> pr [label="Удаление"];
+uc -> ac [label="Удаление"];
+br -> st [label="Показатели"];
+br -> co [label="Избранное / отзывы"];
+au -> dsl [label="Подготовка / runtime"];
+re -> dsl [label="Runtime"];
+ve -> dsl [label="Быстрая проверка"];
+pr -> dsl [label="Совместимость"];
+ve -> jobs [label="Постановка"];
+jobs -> worker [label="ID задания через очередь"];
+ac -> mail [label="Письма"];
+pr -> store [label="Ресурсы"];
+store -> s3 [label="S3 API"];
+mail -> email [label="Доставка"];
+orm -> db [label="SQL"];
+pr -> orm [label="Исходники"];
+ve -> orm [label="Результаты"];
+pu -> ev [label="Факты", style=dashed, color="#926316", fontcolor="#805612", constraint=false];
+ev -> co [label="Уведомления", style=dashed, color="#926316", fontcolor="#805612", constraint=false];
+ev -> st [label="Учёт", style=dashed, color="#926316", fontcolor="#805612", constraint=false];
+foot [shape=plaintext, style="", fontsize=10, fontcolor="#52667D", label="Общий ORM и часть межмодульных вызовов опущены для читаемости. Пунктир — синхронная доставка событий.\nNginx находится перед сервером, а не внутри его компонентов."];
+{rank=sink; foot;}
+web -> foot [style=invis];
+worker -> foot [style=invis];
+db -> foot [style=invis];
+s3 -> foot [style=invis];
+email -> foot [style=invis];
+}

@@ -1,0 +1,4 @@
+digraph G { graph [bgcolor="white", pad=0.15, nodesep=0.28, ranksep=0.35, dpi=180]; node [shape=box, style="rounded", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.10", color="black"]; edge [fontname="DejaVu Sans", fontsize=10, color="black", arrowsize=0.7]; rankdir=TB; start [shape=circle, label="", width=.16, height=.16, style=filled, fillcolor=black]; a [label="Редактирование сценария"]; b [label="Lint и проверка выбранных
+маршрутов / сохранений"]; c [shape=diamond, label="Нужны
+исправления?"]; d [label="Подготовка сборки"]; e [label="Загрузка, тестирование
+и выпуск обновления"]; f [label="Обратная связь читателей"]; g [shape=doublecircle, label="", width=.16, height=.16]; start->a->b->c; c->a [label="да", constraint=false]; c->d [label="нет"]; d->e->f->g; }

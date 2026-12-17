@@ -1,0 +1,67 @@
+@startuml 04_dependencies
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+top to bottom direction
+title Зависимости прикладных модулей
+package "Предметные модули и общие контракты" {
+  component "accounts\nАккаунты, профили, права\nи состояние блокировки" as ac
+  component "projects\nПроизведения, главы, исходники,\nресурсы, версии материалов" as pr
+  component "authoring\nРедакторские инструменты,\nформы и сеансы предпросмотра" as au
+  component "verification\nСнимки, запуски, диагностика,\nотмена и актуальность (pull)" as ve
+  component "publication\nПубликация, снятие с публикации,\nпереход в статус «Завершено»" as pu
+  component "reading\nПрохождения, сохранения,\nконтрольные состояния, сеансы" as re
+  component "community\nОтзывы, избранное,\nвнутренние уведомления" as co
+  component "statistics\nУчёт фактов, агрегаты\nи отчёты" as st
+  component "moderation\nЖалобы, блокировки,\nадминистративное скрытие" as mo
+  component "browsing\nКаталог, библиотека,\nпубличные представления" as br
+  component "Сквозные операции\nУдаление аккаунта\nи произведения" as uc
+  component "Ядро DSL\nОбщий frontend, runtime, tooling;\nне зависит от платформы" as dsl
+  component "Событийный контракт\nТипы событий и API публикации;\nне импортирует подписчиков" as ev
+  component "Точка сборки приложения\nРегистрирует обработчики\nstatistics и community" as wire
+}
+uc --> ac : 
+uc --> pr : 
+uc --> re : 
+uc --> co : 
+uc --> ve : 
+uc --> au : 
+uc --> st : 
+uc --> mo : 
+pu --> pr : 
+pu --> ve : 
+pu --> re : 
+mo --> ac : 
+mo --> pr : 
+au --> pr : 
+ve --> pr : 
+re --> pr : 
+co --> pr : 
+pr --> ac : 
+br ..> ac : 
+br ..> pr : 
+br ..> re : 
+br ..> co : 
+br --> st : 
+st ..> ac : 
+st ..> pr : 
+st ..> co : 
+pr --> dsl : 
+au --> dsl : 
+ve --> dsl : 
+re --> dsl : 
+pu --> ev : 
+ac --> ev : 
+re --> ev : 
+ve --> ev : 
+mo --> ev : 
+co --> ev : 
+st --> ev : 
+wire --> ev : 
+wire --> co : 
+wire --> st : 
+legend bottom
+Пунктирные точки — чтение чужих моделей / отчётные запросы; сплошные — вызовы или импорт контрактов.
+Диспетчер не импортирует подписчиков: регистрацию выполняет точка сборки. Поток событий не равен зависимости кода.
+endlegend
+@enduml

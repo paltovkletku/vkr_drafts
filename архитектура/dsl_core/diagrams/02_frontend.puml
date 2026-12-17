@@ -1,0 +1,40 @@
+@startuml
+title DSL Core · подготовка и формальные проверки
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam ArrowColor #475569
+skinparam rectangleBorderColor #64748B
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+skinparam roundcorner 8
+package "Языковой frontend и общие модели" as pkg0 {
+  rectangle "Контекстная лексика и парсинг\nПо роли файла" as parse #E5EFF9
+  rectangle "Синтаксическое AST\nИсходные имена и диапазоны" as syntax #E7F3EB
+  rectangle "Глобальный контекст\nДекларации, ресурсы, реестр событий" as context #E7F3EB
+  rectangle "Семантическая обработка\nТипы, ссылки, структурные проверки" as resolve #E5EFF9
+  rectangle "Семантическое AST\nОбласть проверки / глава" as semantic #E7F3EB
+  rectangle "Диагностика\nВключая частичные результаты" as diag #FFF2D8
+}
+rectangle "Декларативные файлы" as decl #F1F2F5
+rectangle "Метаданные ресурсов" as resources #F1F2F5
+rectangle "Сценарные файлы\nвключая будущие главы" as scenarios #F1F2F5
+rectangle "runtime\nПодготовить главу и индексы" as prepare #E5EFF9
+rectangle "analyzer\nЛогическая модель диапазона" as logic #E5EFF9
+rectangle "tooling / редактор\nРаспознанные конструкции" as editor #F1F2F5
+decl --> parse
+scenarios --> parse
+parse --> syntax
+resources --> context
+syntax --> context : Общие объявления и\nдостоверные установки событий
+syntax --> resolve : Выбранная область
+context --> resolve
+resolve --> semantic
+parse --> diag
+resolve --> diag
+semantic --> prepare : Корректная глава /\nдопустимый preview
+semantic --> logic : Только формально\nкорректная область
+syntax --> editor
+semantic --> editor : Достоверные данные
+@enduml

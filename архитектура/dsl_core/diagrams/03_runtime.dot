@@ -1,0 +1,33 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.57", labelloc=t, label="Runtime · один шаг исполнения", fontname="DejaVu Sans", fontsize=19, fontcolor="#18283F", compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", color="#64748B", fontcolor="#14253C", penwidth=1.1];
+  edge [color="#64748B", fontname="DejaVu Sans", fontsize=10, fontcolor="#334155", arrowsize=0.75];
+  subgraph cluster_0 {
+    label="runtime · без HTTP, БД и медиафайлов"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#CBD5E1"; fontname="DejaVu Sans"; fontsize=14; fontcolor="#334155"; margin=16;
+    check [label="Проверить действие\nи текущую точку взаимодействия", fillcolor="#E5EFF9"];
+    execute [label="Исполнять инструкции по DSL\nУсловия · переходы · вызовы · операции", fillcolor="#E5EFF9"];
+    result [label="Следующее взаимодействие\nили терминал / диагностируемая остановка", fillcolor="#E5EFF9"];
+    invalid [label="Недопустимое действие\nБез применения эффектов", fillcolor="#FFF2D8"];
+  }
+  program [label="Подготовленная глава\nAST + индексы", fillcolor="#E7F3EB"];
+  state [label="Сохранённое состояние\nПозиция ожидания и контексты", fillcolor="#E7F3EB"];
+  action [label="Действие читателя\nили тестовое действие", fillcolor="#F1F2F5"];
+  newstate [label="Новое состояние\nСериализуемая структура", fillcolor="#E7F3EB"];
+  screen [label="Описание экрана\n+ упорядоченные одноразовые команды", fillcolor="#E7F3EB"];
+  persist [label="reading / authoring\nСогласованное сохранение", fillcolor="#F1F2F5"];
+  browser [label="Платформа → браузер\nРазрешённые URL, отображение, звук", fillcolor="#F1F2F5"];
+  {rank=same; program; state; action;}
+  {rank=same; execute; invalid;}
+  {rank=same; newstate; screen;}
+  {rank=same; persist; browser;}
+  program -> check;
+  state -> check;
+  action -> check;
+  check -> execute [label="Допустимо"];
+  check -> invalid [label="Недопустимо"];
+  execute -> result [label="До точки ожидания"];
+  result -> newstate;
+  result -> screen;
+  newstate -> persist;
+  screen -> browser;
+}

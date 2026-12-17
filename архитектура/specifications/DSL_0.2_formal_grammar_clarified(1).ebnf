@@ -1,0 +1,132 @@
+(* DSL 0.2 — формальная грамматика, редакция 2.
+   Нормативный источник: DSL_0.2_specification_final_synced_clarified.md.
+   EBNF над контекстно размеченными токенами, НЕ готовый файл генератора парсеров.
+   Лексические токены в UPPER_CASE, правила их выделения и структурные предикаты
+   описаны в DSL_0.2_parsing_specification_clarified.md. Все правила потребляют весь вход.
+   Служебные слова и ключи полей нечувствительны к регистру.
+   NL — конец значимой строки; BLANK — пустая строка; комментарии исключены.
+   H — один или более горизонтальных пробелов; W — ноль или более.
+   В сценарии внешние отступы удалены, в декларациях выделены INDENT/DEDENT.
+   Кавычки обозначают литералы; [] — опциональность, {} — повторение.
+*)
+
+(* 1. Входные документы *)
+scenario_file = { BLANK }, scene, { scene } ;
+scene = scene_header, { scenario_line } ;
+scene_header = "===", W, SCENE_NAME, W, "===", NL ;
+section_header = "---", W, SECTION_NAME, W, "---", NL ;
+scenario_line = BLANK | narrative | dialogue_header | state_line | notice_line
+              | transfer_line | visual_line | interaction_line | group_line ;
+narrative = DISPLAY_LINE, NL ;
+dialogue_header = "-", W, CHARACTER_NAME, [ "_", EMOTION_NAME ],
+                  [ W, ( name_override, [ W, position_override ]
+                       | position_override, [ W, name_override ] ) ], NL ;
+name_override = "|", W, DISPLAY_NAME ;
+position_override = "||", W, position ;
+position = "слева" | "справа" ;
+
+(* 2. Состояние: присваивание разрешается по типу левой части позднее *)
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+unsigned = digit, { digit } ;
+integer = [ "-" ], unsigned ;
+state_line = state_instruction, NL ;
+state_instruction = "[", W, state_body, W, "]", [ W, "!" ] ;
+state_body = arithmetic | assignment | EVENT_NAME ;
+arithmetic = ( ( "+" | "-" ), unsigned | ( "*" | "/" ), integer ), H, STAT_NAME ;
+(* Делитель > 0 проверяется семантически. *)
+assignment = STATE_NAME, W, "=", W, ASSIGNMENT_VALUE ;
+notice_line = "!", W, DISPLAY_NONEMPTY, NL ;
+
+(* 3. Условия: атомарные имена и операнды выделяются контекстно.
+   Содержимое скобок без вложенных неэкранированных скобок — атом;
+   логические слова внутри атома не являются операторами. *)
+condition = "(", W, ( atom | boolean_expression ), W, ")" ;
+atom = EVENT_NAME | STATE_NAME, W, comparator, W, COMPARISON_VALUE ;
+comparator = "!=" | ">=" | "<=" | "=" | ">" | "<" ;
+boolean_expression = conjunction, { H, "или", H, conjunction } ;
+conjunction = negation, { H, "и", H, negation } ;
+negation = [ "не", H ], condition ;
+
+(* 4. Заголовки групп. Глубина STARS — число звёздочек.
+   Связь между строками задаёт стековый автомат в сопровождающем документе. *)
+group_line = STARS, W, ( choice_header | conditional_header | repeat_header ), NL
+           | STARS, NL ;
+(* CHOICE_TEXT — непустой токен, сканируемый до парной внешней скобки;
+   сбалансированные внутренние скобки входят в токен. *)
+choice_header = "(", CHOICE_TEXT, ")", [ H, "если", H, condition,
+                  [ W, ( "[-]" | "!", W, DISPLAY_NONEMPTY ) ] ] ;
+conditional_header = "если", H, condition
+                   | "иначе", H, "если", H, condition | "иначе" ;
+repeat_header = "[", [ unsigned, [ "-" ] | "-" ], "]" ;
+
+(* 5. Управление и оформление *)
+transfer_line = ">", W, CALL_TARGET, NL
+              | "->", W, ( "0" | "00" | "000" | "*" | JUMP_TARGET ), NL ;
+visual_line = "@", W, IMAGE_FILENAME, NL
+            | "@@", W, ( AUDIO_FILENAME | "Тишина" ), NL ;
+interaction_line = "@[", W, CUSTOM_FILENAME, W, "]", NL
+                 | "*@[", W, CUSTOM_FILENAME, W, "]", NL
+                 | "*{", W, CHARACTER_NAME, W, "}", NL ;
+
+(* 6. Декларации *)
+chapters_file = { BLANK | CHAPTER_NAME, W, "->", W, SCENARIO_FILENAME, NL } ;
+stats_file = { BLANK | section_header | stat_declaration } ;
+stat_declaration = STAT_NAME, W, "=", W, integer,
+                   [ W, "[", W, integer, W, ",", W, integer, W, "]" ], NL ;
+enums_file = { BLANK | section_header | enum_declaration } ;
+enum_declaration = ENUM_NAME, W, "=", W, ENUM_VALUE, NL,
+                   { BLANK }, enum_member, { enum_member | BLANK } ;
+enum_member = "-", H, ENUM_VALUE, NL ;
+emotions_file = { BLANK | emotion_declaration } ;
+emotion_declaration = EMOTION_NAME, W, ":", W,
+                      [ EMOTION_ALIAS, { W, ",", W, EMOTION_ALIAS } ], NL ;
+characters_file = { BLANK | section_header | character_declaration } ;
+character_declaration = "===", W, CHARACTER_NAME, W, "===", NL,
+                        { BLANK | character_property } ;
+character_property = "Имя", W, ":", W, [ DEFAULT_DISPLAY_NAME ], NL
+                   | "Псевдонимы", W, ":", W, [ CHARACTER_ALIAS,
+                       { W, ",", W, CHARACTER_ALIAS } ], NL
+                   | "Изменяемое имя", W, ":", W, ( "да" | "нет" ), NL
+                   | "Отображение по умолчанию", W, ":", W, position, NL
+                   | appearance_block ;
+appearance_block = "Внешность", W, ":", NL, INDENT,
+                   appearance_variant, { appearance_variant }, DEDENT ;
+appearance_variant = "-", H, APPEARANCE_NAME, H, "-", NL, INDENT,
+                     "Слои", W, ":", NL, INDENT,
+                     layer_declaration, { layer_declaration }, DEDENT, DEDENT ;
+layer_declaration = LAYER_NAME, W, ":", W, layer_resource, NL
+                  | "Эмоции", W, ":", NL, INDENT,
+                    emotion_resource, { emotion_resource }, DEDENT ;
+layer_resource = SPRITE_FILENAME | "нет" ;
+emotion_resource = EMOTION_NAME, W, ":", W, SPRITE_FILENAME, NL ;
+
+(* 7. Кастомизация — два разных входных правила, общий заголовок *)
+custom_header = { BLANK }, "Персонаж", W, ":", W, CHARACTER_NAME, NL, { BLANK } ;
+interactive_custom_file = custom_header, custom_option, { custom_option },
+                          [ "*", NL, { BLANK } ] ;
+custom_option = "*", W, choice_header, NL, { BLANK | patch | state_line } ;
+patch = "Внешность", W, ":", W, APPEARANCE_NAME, NL
+      | LAYER_NAME, W, ":", W, layer_resource, NL ;
+forced_custom_file = custom_header, { BLANK | patch | mapping } ;
+mapping = LAYER_NAME, W, ":", NL, INDENT, mapping_row, { mapping_row }, DEDENT ;
+mapping_row = "-", H, layer_resource, W, "->", W, layer_resource, NL ;
+
+(* 8. Финальные экраны *)
+final_screens_file = { BLANK | final_art | final_section } ;
+final_art = "Артик", W, ":", W, IMAGE_FILENAME, NL ;
+final_section = "---", W, ( "Экран главы" | "Экран произведения" ), W, "---", NL,
+                { BLANK | final_field } ;
+final_field = ( "Заголовок" | "Текст" ), W, ":", W, [ DISPLAY_NONEMPTY ], NL ;
+
+(* 9. Реестр событий — производный, не пользовательский исполняемый файл *)
+events_registry = { BLANK | event_record } ;
+event_record = "[", EVENT_NAME, "]", NL, SOURCE_LOCATION, NL,
+               { SOURCE_LOCATION, NL | BLANK } ;
+
+(* 10. Отображаемый текст — второй проход, не повторный разбор DSL.
+   TEXT_RUN исключает активные разделители; ESCAPED_TEXT уже имеет метку escape.
+   Незакрытые маркеры и пустой курсив выделяются как TEXT_RUN.
+   Курсив допустим во всех отображаемых текстовых полях. *)
+display_text = { TEXT_RUN | ESCAPED_TEXT | substitution | italic } ;
+substitution = "{", CHARACTER_NAME, "}" ;
+italic = "_", ( TEXT_RUN | ESCAPED_TEXT | substitution ), { TEXT_RUN | ESCAPED_TEXT | substitution }, "_" ;

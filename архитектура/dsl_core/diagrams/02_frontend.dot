@@ -1,0 +1,36 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.57", labelloc=t, label="DSL Core · подготовка и формальные проверки", fontname="DejaVu Sans", fontsize=19, fontcolor="#18283F", compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", color="#64748B", fontcolor="#14253C", penwidth=1.1];
+  edge [color="#64748B", fontname="DejaVu Sans", fontsize=10, fontcolor="#334155", arrowsize=0.75];
+  subgraph cluster_0 {
+    label="Языковой frontend и общие модели"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#CBD5E1"; fontname="DejaVu Sans"; fontsize=14; fontcolor="#334155"; margin=16;
+    parse [label="Контекстная лексика и парсинг\nПо роли файла", fillcolor="#E5EFF9"];
+    syntax [label="Синтаксическое AST\nИсходные имена и диапазоны", fillcolor="#E7F3EB"];
+    context [label="Глобальный контекст\nДекларации, ресурсы, реестр событий", fillcolor="#E7F3EB"];
+    resolve [label="Семантическая обработка\nТипы, ссылки, структурные проверки", fillcolor="#E5EFF9"];
+    semantic [label="Семантическое AST\nОбласть проверки / глава", fillcolor="#E7F3EB"];
+    diag [label="Диагностика\nВключая частичные результаты", fillcolor="#FFF2D8"];
+  }
+  decl [label="Декларативные файлы", fillcolor="#F1F2F5"];
+  resources [label="Метаданные ресурсов", fillcolor="#F1F2F5"];
+  scenarios [label="Сценарные файлы\nвключая будущие главы", fillcolor="#F1F2F5"];
+  prepare [label="runtime\nПодготовить главу и индексы", fillcolor="#E5EFF9"];
+  logic [label="analyzer\nЛогическая модель диапазона", fillcolor="#E5EFF9"];
+  editor [label="tooling / редактор\nРаспознанные конструкции", fillcolor="#F1F2F5"];
+  {rank=same; decl; scenarios; resources;}
+  {rank=same; prepare; logic; editor;}
+  decl -> parse;
+  scenarios -> parse;
+  parse -> syntax;
+  resources -> context;
+  syntax -> context [label="Общие объявления и\nдостоверные установки событий"];
+  syntax -> resolve [label="Выбранная область"];
+  context -> resolve;
+  resolve -> semantic;
+  parse -> diag;
+  resolve -> diag;
+  semantic -> prepare [label="Корректная глава /\nдопустимый preview"];
+  semantic -> logic [label="Только формально\nкорректная область"];
+  syntax -> editor;
+  semantic -> editor [label="Достоверные данные"];
+}

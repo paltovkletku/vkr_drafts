@@ -1,0 +1,6 @@
+digraph G { graph [bgcolor="white", pad=0.15, nodesep=0.28, ranksep=0.35, dpi=180]; node [shape=box, style="rounded", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.10", color="black"]; edge [fontname="DejaVu Sans", fontsize=10, color="black", arrowsize=0.7]; rankdir=TB; api [label="Веб-приложение / обработчик заданий"]; f [label="frontend
+разбор и формальные проверки"]; r [label="runtime
+пошаговое исполнение"]; a [label="analyzer
+CFG, SSA, SMT"]; t [label="tooling
+инструменты редактора"]; m [label="model
+общая модель и правила DSL"]; z [label="Z3"]; api->f; api->r; api->a; api->t; f->m; r->m; a->m; t->m; a->z; {rank=same; f;r;a;t;} }

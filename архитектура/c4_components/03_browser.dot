@@ -1,0 +1,46 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=22, labelloc=t, labeljust=l, pad=0.25, nodesep=0.35, ranksep=0.72, splines=polyline, newrank=true, compound=true, label=<<B>C4 · Уровень 3 — браузерное приложение</B><BR ALIGN="LEFT"/><FONT COLOR="#52667D" POINT-SIZE="12">Единый логический веб-клиент · тонкое исполнение · общий проигрыватель</FONT><BR ALIGN="LEFT"/>>];
+node [style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin="0.15,0.12", penwidth=1.0];
+edge [color="#52667D", fontcolor="#31465A", fontname="DejaVu Sans", fontsize=10, arrowsize=.7, penwidth=1.1];
+subgraph cluster_boundary {
+label="Браузерное приложение"; labelloc=b; labeljust=l; fontsize=15; fontcolor="#244B70"; color="#8CA9C2"; style="rounded,dashed"; penwidth=1.4; margin=20;
+nav [label=<<B>Оболочка приложения</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Навигация, маршруты,<BR/>общие элементы интерфейса</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+editor [label=<<B>Авторская среда</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Дерево, текстовый редактор,<BR/>формы, автосохранение</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+analysis [label=<<B>Панель анализа</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Запуск, отмена, polling,<BR/>диагностика и контрпримеры</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+preview [label=<<B>Предпросмотр</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Тестовое состояние, запуск,<BR/>изменение значений, шаг назад</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+read [label=<<B>Читалка</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Действия, продолжение,<BR/>перезапуск, сохранение на сервере</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+player [label=<<B>Общий визуальный проигрыватель</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Текст, спрайты, фон, аудио, меню,<BR/>кастомизация, сюжетные уведомления</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+catalog [label=<<B>Каталог и библиотека</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Карточки, поиск, избранное,<BR/>отзывы, прогресс</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+account [label=<<B>Аккаунт и профиль</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Регистрация, вход, профиль,<BR/>уведомления платформы</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+admin [label=<<B>Административный интерфейс</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Модерация и статистика;<BR/>готовые средства по возможности</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+api [label=<<B>HTTP-клиент</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Запросы к серверу, сессия,<BR/>обработка ответов и ошибок</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+}
+usr [label=<<B>Пользователь</B><BR/><FONT POINT-SIZE="9">[Пользователь]</FONT><BR/><BR/><FONT POINT-SIZE="11">Посетитель, автор, читатель,<BR/>администратор</FONT>>, fillcolor="#12395C", color="#12395C", fontcolor="#FFFFFF", shape=box];
+app [label=<<B>Серверное приложение</B><BR/><FONT POINT-SIZE="9">[Контейнер]</FONT><BR/><BR/><FONT POINT-SIZE="11">Бизнес-логика и исполнение DSL</FONT>>, fillcolor="#1666A2", color="#1666A2", fontcolor="#FFFFFF", shape=box];
+s3 [label=<<B>Объектное хранилище</B><BR/><FONT POINT-SIZE="9">[Внешняя система]</FONT><BR/><BR/><FONT POINT-SIZE="11">S3-совместимое; закрытые объекты</FONT>>, fillcolor="#65748A", color="#65748A", fontcolor="#FFFFFF", shape=box];
+{rank=same; editor; read; catalog; account; admin;}
+{rank=same; analysis; preview;}
+usr -> nav [label="Действия пользователя"];
+nav -> editor [label="Авторская область"];
+nav -> read [label="Чтение"];
+nav -> catalog [label="Просмотр"];
+nav -> account [label="Аккаунт"];
+nav -> admin [label="Администрирование"];
+editor -> analysis [label="Проверка"];
+editor -> preview [label="Тестирование"];
+preview -> player [label="Данные экрана"];
+read -> player [label="Данные экрана"];
+editor -> api [label="Рабочие материалы"];
+analysis -> api [label="Запуск / polling"];
+preview -> api [label="Тестовые шаги"];
+read -> api [label="Читательские шаги"];
+catalog -> api [label="Данные каталога"];
+account -> api [label="Аккаунт"];
+admin -> api [label="Админ. операции"];
+api -> app [label="HTTPS через Nginx"];
+player -> s3 [label="Разрешённые медиа\nпо подписанным URL"];
+foot [shape=plaintext, style="", fontsize=10, fontcolor="#52667D", label="Сюжетная семантика и сохранения находятся на сервере. Компоненты интерфейса логические: SPA / SSR и фреймворк не выбраны."];
+{rank=sink; foot;}
+app -> foot [style=invis];
+s3 -> foot [style=invis];
+}

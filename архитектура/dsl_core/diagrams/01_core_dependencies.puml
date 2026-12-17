@@ -1,0 +1,31 @@
+@startuml
+title DSL Core · зависимости компонентов
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam ArrowColor #475569
+skinparam rectangleBorderColor #64748B
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+skinparam roundcorner 8
+package "Ядро DSL · Python-библиотека" as pkg0 {
+  rectangle "frontend\nРазбор и формальные проверки" as frontend #E5EFF9
+  rectangle "runtime\nПодготовка и исполнение" as runtime #E5EFF9
+  rectangle "analyzer\nЛогический анализ" as analyzer #E5EFF9
+  rectangle "tooling\nЯзыковые операции" as tooling #E5EFF9
+  rectangle "model\nAST · типы ссылок · диагностика\nГлобальный контекст" as model #E7F3EB
+}
+rectangle "Платформа\nauthoring · reading · verification · projects" as platform #F1F2F5
+rectangle "Готовый SMT-решатель\n(конкретный выбор открыт)" as solver #EDE7F8
+platform --> frontend
+platform --> runtime
+platform --> analyzer
+platform --> tooling
+frontend --> model
+runtime --> model
+analyzer --> model
+tooling --> model
+tooling --> frontend
+analyzer --> solver : API
+@enduml

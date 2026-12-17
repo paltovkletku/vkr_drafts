@@ -1,0 +1,35 @@
+@startuml
+title Runtime · один шаг исполнения
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam ArrowColor #475569
+skinparam rectangleBorderColor #64748B
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+skinparam roundcorner 8
+package "runtime · без HTTP, БД и медиафайлов" as pkg0 {
+  rectangle "Проверить действие\nи текущую точку взаимодействия" as check #E5EFF9
+  rectangle "Исполнять инструкции по DSL\nУсловия · переходы · вызовы · операции" as execute #E5EFF9
+  rectangle "Следующее взаимодействие\nили терминал / диагностируемая остановка" as result #E5EFF9
+  rectangle "Недопустимое действие\nБез применения эффектов" as invalid #FFF2D8
+}
+rectangle "Подготовленная глава\nAST + индексы" as program #E7F3EB
+rectangle "Сохранённое состояние\nПозиция ожидания и контексты" as state #E7F3EB
+rectangle "Действие читателя\nили тестовое действие" as action #F1F2F5
+rectangle "Новое состояние\nСериализуемая структура" as newstate #E7F3EB
+rectangle "Описание экрана\n+ упорядоченные одноразовые команды" as screen #E7F3EB
+rectangle "reading / authoring\nСогласованное сохранение" as persist #F1F2F5
+rectangle "Платформа → браузер\nРазрешённые URL, отображение, звук" as browser #F1F2F5
+program --> check
+state --> check
+action --> check
+check --> execute : Допустимо
+check --> invalid : Недопустимо
+execute --> result : До точки ожидания
+result --> newstate
+result --> screen
+newstate --> persist
+screen --> browser
+@enduml

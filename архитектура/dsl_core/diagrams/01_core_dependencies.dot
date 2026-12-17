@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.57", labelloc=t, label="DSL Core · зависимости компонентов", fontname="DejaVu Sans", fontsize=19, fontcolor="#18283F", compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", color="#64748B", fontcolor="#14253C", penwidth=1.1];
+  edge [color="#64748B", fontname="DejaVu Sans", fontsize=10, fontcolor="#334155", arrowsize=0.75];
+  subgraph cluster_0 {
+    label="Ядро DSL · Python-библиотека"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#CBD5E1"; fontname="DejaVu Sans"; fontsize=14; fontcolor="#334155"; margin=16;
+    frontend [label="frontend\nРазбор и формальные проверки", fillcolor="#E5EFF9"];
+    runtime [label="runtime\nПодготовка и исполнение", fillcolor="#E5EFF9"];
+    analyzer [label="analyzer\nЛогический анализ", fillcolor="#E5EFF9"];
+    tooling [label="tooling\nЯзыковые операции", fillcolor="#E5EFF9"];
+    model [label="model\nAST · типы ссылок · диагностика\nГлобальный контекст", fillcolor="#E7F3EB"];
+  }
+  platform [label="Платформа\nauthoring · reading · verification · projects", fillcolor="#F1F2F5"];
+  solver [label="Готовый SMT-решатель\n(конкретный выбор открыт)", fillcolor="#EDE7F8"];
+  {rank=same; runtime; analyzer; tooling;}
+  {rank=same; model; solver;}
+  platform -> frontend;
+  platform -> runtime;
+  platform -> analyzer;
+  platform -> tooling;
+  frontend -> model;
+  runtime -> model;
+  analyzer -> model;
+  tooling -> model;
+  tooling -> frontend;
+  analyzer -> solver [label="API"];
+}

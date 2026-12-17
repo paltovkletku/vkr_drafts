@@ -1,0 +1,34 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.57", labelloc=t, label="Analyzer · вычислительный конвейер", fontname="DejaVu Sans", fontsize=19, fontcolor="#18283F", compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", color="#64748B", fontcolor="#14253C", penwidth=1.1];
+  edge [color="#64748B", fontname="DejaVu Sans", fontsize=10, fontcolor="#334155", arrowsize=0.75];
+  subgraph cluster_0 {
+    label="analyzer · один запуск"; style="rounded,filled"; fillcolor="#F8FAFC"; color="#CBD5E1"; fontname="DejaVu Sans"; fontsize=14; fontcolor="#334155"; margin=16;
+    cfg [label="Построение CFG\nВершины, рёбра, исходные позиции", fillcolor="#E5EFF9"];
+    dag [label="Преобразования CFG → DAG\nВызовы, конечные повторы, сокращение *[]", fillcolor="#E5EFF9"];
+    ssa [label="SSA\nВерсии переменных и слияния", fillcolor="#E5EFF9"];
+    smt [label="Транслятор в SMT\nОбщая формула F + метаданные", fillcolor="#E5EFF9"];
+    queries [label="Организация запросов\nF ∧ Q · группировка · статусы", fillcolor="#E5EFF9"];
+    witness [label="Восстановление контрпримеров\nПуть, решения, состояние, контекст", fillcolor="#E5EFF9"];
+    report [label="Диагностика и итог\nТолько установленные свойства", fillcolor="#E7F3EB"];
+  }
+  program [label="Формально корректное\nсемантическое AST диапазона", fillcolor="#E7F3EB"];
+  settings [label="Параметры режима\nНачальное состояние и свойства", fillcolor="#F1F2F5"];
+  solver [label="Готовый SMT-решатель\nSAT / UNSAT / UNKNOWN", fillcolor="#EDE7F8"];
+  worker [label="verification / worker\nПрогресс, частичные результаты, отмена", fillcolor="#F1F2F5"];
+  {rank=same; program; settings;}
+  {rank=same; queries; solver;}
+  program -> cfg;
+  cfg -> dag;
+  dag -> ssa;
+  ssa -> smt;
+  settings -> smt [label="Входные ограничения"];
+  smt -> queries [label="F строится один раз"];
+  settings -> queries [label="Состав проверок"];
+  queries -> solver [label="Запрос / ответ\n(модель при SAT)", dir=both];
+  queries -> witness [label="Если нужен контрпример"];
+  queries -> report [label="Установленные результаты"];
+  witness -> report;
+  report -> worker [label="on_diagnostic / итог"];
+  queries -> worker [label="on_progress /\nshould_cancel", dir=both];
+}

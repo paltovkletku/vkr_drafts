@@ -1,0 +1,3 @@
+digraph G { graph [bgcolor="white", pad=0.15, nodesep=0.28, ranksep=0.35, dpi=180]; node [shape=box, style="rounded", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.10", color="black"]; edge [fontname="DejaVu Sans", fontsize=10, color="black", arrowsize=0.7]; rankdir=TB; a [label="Исходные сценарии и декларации"]; b [label="Построчный разбор → AST"]; c [label="Разрешение ссылок и типов,
+структурная проверка"]; d [shape=diamond,label="Есть ошибки?"]; e [label="Построение CFG и преобразования"]; f [label="SSA и система SMT-ограничений"]; g [label="Запросы достижимости и тупиков
+к решателю Z3"]; h [label="Диагностика и контрпримеры"]; i [label="Формальная диагностика"]; a->b->c->d; d->i [label="да"]; d->e [label="нет"]; e->f->g->h; }

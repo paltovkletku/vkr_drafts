@@ -1,0 +1,34 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=22, labelloc=t, labeljust=l, pad=0.25, nodesep=0.35, ranksep=0.72, splines=polyline, newrank=true, compound=true, label=<<B>C4 · Уровень 3 — исполнитель анализа</B><BR ALIGN="LEFT"/><FONT COLOR="#52667D" POINT-SIZE="12">Отдельный исполняемый контейнер · общий код монолита · изоляция тяжёлого вычисления</FONT><BR ALIGN="LEFT"/>>];
+node [style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin="0.15,0.12", penwidth=1.0];
+edge [color="#52667D", fontcolor="#31465A", fontname="DejaVu Sans", fontsize=10, arrowsize=.7, penwidth=1.1];
+subgraph cluster_boundary {
+label="Исполнитель анализа · Python"; labelloc=b; labeljust=l; fontsize=15; fontcolor="#244B70"; color="#8CA9C2"; style="rounded,dashed"; penwidth=1.4; margin=20;
+receiver [label=<<B>Обработчик задания</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Получает ID из очереди;<BR/>проверяет право на выполнение запуска</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+verify [label=<<B>verification (общий код)</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Читает снимок, ведёт статус,<BR/>отмену и частичные результаты</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+supervisor [label=<<B>Управление вычислением</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Запускает / останавливает процесс;<BR/>контролирует ресурсы</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+analyzer [label=<<B>Анализатор DSL</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Формальные проверки и CFG → SSA → SMT;<BR/>диагностика, контрпримеры</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+finish [label=<<B>Завершение задания</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Фиксирует итог; при необходимости<BR/>продолжает публикацию</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+publish [label=<<B>publication (общий код)</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Повторно проверяет условия и актуальность;<BR/>атомарно завершает публикацию</FONT>>, fillcolor="#85BBE8", color="#17466D", fontcolor="#12344C", shape=box];
+events [label=<<B>Общие обработчики событий</B><BR/><FONT POINT-SIZE="9">[Компонент]</FONT><BR/><BR/><FONT POINT-SIZE="11">Учёт фактов и уведомления;<BR/>в процессе исполнителя</FONT>>, fillcolor="#DCEAF5", color="#7695AD", fontcolor="#12344C", shape=box];
+}
+app [label=<<B>Серверное приложение</B><BR/><FONT POINT-SIZE="9">[Контейнер]</FONT><BR/><BR/><FONT POINT-SIZE="11">Создаёт запуск и снимок;<BR/>показывает статус</FONT>>, fillcolor="#1666A2", color="#1666A2", fontcolor="#FFFFFF", shape=box];
+db [label=<<B>Реляционная БД</B><BR/><FONT POINT-SIZE="9">[Контейнер · БД]</FONT><BR/><BR/><FONT POINT-SIZE="11">Постоянные и временные<BR/>данные платформы</FONT>>, fillcolor="#1666A2", color="#1666A2", fontcolor="#FFFFFF", shape=cylinder];
+app -> receiver [label="ID задания\nчерез очередь"];
+receiver -> verify [label="Получить снимок / статус"];
+receiver -> supervisor [label="Запустить анализ"];
+supervisor -> analyzer [label="Входные данные / лимиты"];
+analyzer -> supervisor [label="Диагностика и итог", constraint=false];
+supervisor -> verify [label="Частичные результаты,\nпроверка отмены"];
+receiver -> finish [label="Завершение вычисления"];
+finish -> verify [label="Итоговый статус"];
+finish -> publish [label="Если запуск предназначен\nдля публикации / завершения"];
+publish -> events [label="Факты публикации", style=dashed, color="#926316", fontcolor="#805612", constraint=false];
+verify -> db [label="Снимки, статусы,\nдиагностика"];
+publish -> db [label="Через общие сервисы\nи транзакции"];
+events -> db [label="Через владельцев данных"];
+foot [shape=plaintext, style="", fontsize=10, fontcolor="#52667D", label="Анализатор не обращается к БД и очереди. Изоляция вычислительного процесса и механизм очереди уточняются.\nВозврат результатов показан как информационный поток; это не обратная зависимость кода ядра."];
+{rank=sink; foot;}
+app -> foot [style=invis];
+db -> foot [style=invis];
+}
